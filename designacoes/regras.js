@@ -83,6 +83,7 @@
     return null;
   }
   const zoomSemanal=cfg=>cfg?.zoomSemanal!==false;
+  const indicadoresSemanais=cfg=>cfg?.indicadoresSemanais===true;
   // Segunda-feira da semana (para agrupar o Zoom no quadro).
   function segundaDaSemana(data){const d=new Date(data+'T12:00:00');d.setDate(d.getDate()-((d.getDay()+6)%7));return iso(d);}
 
@@ -131,6 +132,7 @@
     Object.keys(FUNCOES).forEach(f=>{
       if(f!==funcao&&pessoasDe(reuniao,f).includes(pessoa.id))avisos.push('Já está como '+FUNCOES[f].nome+' nesta reunião');
     });
+    (cfg?.semanasVmc||[]).filter(s=>!s.semReuniao&&s.data===reuniao.data).forEach(s=>{if(Object.values(s.pessoas||{}).includes(pessoa.id))avisos.push('Tem parte em Vida e Ministério nesta reunião');});
     const nome=normalizar(pessoa.nome);
     (oradores.programa||[]).forEach(p=>{
       if(p.data===reuniao.data&&!p.semDiscurso&&normalizar(p.nome)===nome)avisos.push('É o orador do discurso público neste dia');
@@ -180,10 +182,10 @@
           if(atual[i])continue;
           historico.set(r.data,r);
           // Zoom semanal: repete quem já está no Zoom na outra reunião da semana.
-          if(funcao==='zoom'&&zoomSemanal(cfg)){
+          if((funcao==='zoom'&&zoomSemanal(cfg))||(funcao==='indicadores'&&indicadoresSemanais(cfg))){
             const par=historico.get(parSemanal(r.data,r.tipo,cfg));
-            const doPar=par&&!par.semReuniao?pessoasDe(par,'zoom')[i]:null;
-            if(doPar&&!Object.values(r.pessoas).some(ids=>(ids||[]).includes(doPar))){atual[i]=doPar;continue;}
+            const doPar=par&&!par.semReuniao?pessoasDe(par,funcao)[i]:null;
+            if(doPar&&podeFazer(pessoas.find(p=>p.id===doPar),funcao)&&!conflitos({reuniao:r,pessoa:pessoas.find(p=>p.id===doPar),funcao,reunioes:[...historico.values()],oradores,cfg,pessoas}).length&&!Object.values(r.pessoas).some(ids=>(ids||[]).includes(doPar))){atual[i]=doPar;continue;}
           }
           const lista=candidatos({reuniao:r,funcao,pessoas,reunioes:[...historico.values()],oradores,cfg})
             .filter(c=>!Object.values(r.pessoas).some(ids=>(ids||[]).includes(c.pessoa.id)));
@@ -255,7 +257,7 @@
       .sort((a,b)=>{if(!a.ultima!==!b.ultima)return a.ultima?1:-1;if(a.ultima!==b.ultima)return a.ultima.localeCompare(b.ultima);return a.pessoa.nome.localeCompare(b.pessoa.nome,'pt-BR');});
   }
 
-  const api={gruposCampo,aplicarGrupoCampo,FUNCAO_CAMPO,MESES_CAMPO,horaValida,locaisCampo,saidasCampo,idCampo,datasDoDia,limiteCampo,dentroDoLimiteCampo,campoDoMes,recorrenciaCampo,ultimaVezCampo,conflitosCampo,candidatosCampo,FUNCOES,FUNCOES_POR_TIPO,TIPOS,QTD_PADRAO,GRUPOS,DIAS,ROTULOS_VAGAS,rotuloVaga,diaMeioDoAno,mostrarPergunta2027,parSemanal,zoomSemanal,segundaDaSemana,iso,normalizar,quantidades,diaFimDoAno,reunioesDoMes,pessoasDe,ultimaVez,tempoSem,conflitos,candidatos,sugerir,podeFazer,discursoFora,dirigenteSentinela};
+  const api={gruposCampo,aplicarGrupoCampo,FUNCAO_CAMPO,MESES_CAMPO,horaValida,locaisCampo,saidasCampo,idCampo,datasDoDia,limiteCampo,dentroDoLimiteCampo,campoDoMes,recorrenciaCampo,ultimaVezCampo,conflitosCampo,candidatosCampo,FUNCOES,FUNCOES_POR_TIPO,TIPOS,QTD_PADRAO,GRUPOS,DIAS,ROTULOS_VAGAS,rotuloVaga,diaMeioDoAno,mostrarPergunta2027,parSemanal,zoomSemanal,indicadoresSemanais,segundaDaSemana,iso,normalizar,quantidades,diaFimDoAno,reunioesDoMes,pessoasDe,ultimaVez,tempoSem,conflitos,candidatos,sugerir,podeFazer,discursoFora,dirigenteSentinela};
   raiz.Regras=api;
   if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

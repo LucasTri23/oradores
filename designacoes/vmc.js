@@ -49,6 +49,7 @@
   function podeVaga(p,vaga,s,pessoas=[]){
     if(!p||p.ativo===false)return false;
     if(vaga.funcao==='estudante'||vaga.funcao==='ajudante'){
+      if(vaga.soIrmao)return sexoDe(p)==='M';
       if(!fazEstudante(p))return false;
       // Estudante e ajudante de sexos diferentes é permitido na escolha manual (ex.: casados);
       // só a sugestão automática forma pares do mesmo sexo.

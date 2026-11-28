@@ -60,7 +60,7 @@ async function carregar(){
     }catch(e){oradores={programa:[],discursantes:[]};}
   }
 }
-const cfgRegras=()=>({...cfg,oradores:cfgOradores});
+const cfgRegras=()=>({...cfg,oradores:cfgOradores,semanasVmc:typeof semanasVmc!=='undefined'?(semanasVmc||[]):[]});
 // Funções que a congregação usa (quantidade maior que zero em alguma reunião).
 function funcoesEmUso(){
   const q=R.quantidades(cfg);
@@ -210,7 +210,7 @@ function renderEdicao(){
 function sugerirReuniao(){
   if(edicao.semReuniao)return;
   const outras=reunioes.filter(r=>r.data!==edicao.data);
-  [edicao]=R.sugerir({reunioesAlvo:[edicao],todas:outras,pessoas,cfg,oradores});
+  [edicao]=R.sugerir({reunioesAlvo:[edicao],todas:outras,pessoas,cfg:cfgRegras(),oradores});
   renderEdicao();toast('Vagas vazias preenchidas. Confira e salve.');
 }
 function limparReuniao(){R.FUNCOES_POR_TIPO[edicao.tipo].forEach(f=>edicao.pessoas[f]=[]);renderEdicao();}
@@ -225,22 +225,28 @@ async function salvarReuniao(){
     reunioes=[...reunioes.filter(r=>r.data!==edicao.data),{...dados,id:edicao.data}];
     const copiouZoom=dados.semReuniao?false:await copiarZoomParaSemana(dados);
     fecharJanela('janReuniao');renderProgramacao();
-    toast(copiouZoom?'✓ Reunião salva. O Zoom da outra reunião da semana também foi atualizado.':'✓ Reunião salva.',copiouZoom?5000:3500);return true;
+    toast(copiouZoom?'✓ Reunião salva. As funções semanais da outra reunião também foram atualizadas.':'✓ Reunião salva.',copiouZoom?5000:3500);return true;
   }catch(e){if(e.message!=='Somente leitura')toast('Não foi possível salvar: '+e.message,6000);}
   finally{b.disabled=false;}
 }
 
 // Zoom semanal: leva quem está no Zoom para a outra reunião da mesma semana.
 async function copiarZoomParaSemana(r){
-  if(!R.zoomSemanal(cfg))return false;
+  const funcoes=['zoom','indicadores'].filter(f=>f==='zoom'?R.zoomSemanal(cfg):R.indicadoresSemanais(cfg));
+  if(!funcoes.length)return false;
   const q=R.quantidades(cfg),outro=r.tipo==='meio'?'fim':'meio';
-  if(!q[r.tipo].zoom||!q[outro].zoom)return false;
+
   const dataPar=R.parSemanal(r.data,r.tipo,cfgRegras());if(!dataPar)return false;
   const par=reuniaoSalva(dataPar)||{data:dataPar,tipo:outro,pessoas:{}};
   if(par.semReuniao)return false;
-  const zoom=(r.pessoas.zoom||[]).slice(0,q[outro].zoom);
-  if(JSON.stringify(zoom)===JSON.stringify(R.pessoasDe(par,'zoom')))return false;
-  const dados={data:par.data,tipo:par.tipo,semReuniao:false,motivo:'',pessoas:{...(par.pessoas||{}),zoom}};
+  const novas={...(par.pessoas||{})};let mudou=false;
+  for(const f of funcoes){
+    if(!q[r.tipo][f]||!q[outro][f])continue;
+    const ids=(r.pessoas[f]||[]).slice(0,q[outro][f]);
+    if(JSON.stringify(ids)!==JSON.stringify(R.pessoasDe(par,f))){novas[f]=ids;mudou=true;}
+  }
+  if(!mudou)return false;
+  const dados={...par,pessoas:novas};
   await salvar('desig_reunioes',par.data,dados);
   reunioes=[...reunioes.filter(x=>x.data!==par.data),{...dados,id:par.data}];
   return true;
@@ -762,6 +768,7 @@ async function iniciar(){
       $('principal').prepend(aviso);
     }
     await carregar();
+    await carregarVmc();
         $('carregando').hidden=true;
     irAba();
     if(cfg.diaMeio==null&&pode)abrirJanela('janDia');

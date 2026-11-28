@@ -70,10 +70,10 @@
         }
         else r.body.appendChild(el('p','hint','O fim de semana segue os dias definidos em Discursos públicos, acima.'));
         if(ver2027)r.body.appendChild(el('p','hint','Os campos "em 2027" mudam só as datas de 2027 e somem quando o ano virar; a partir daí, o dia escolhido para 2027 passa a ser o padrão.'));
-        const inputs=[];let zoom;
+        const inputs=[];let zoom,indicadores;
         const f=formulario(paineis.funcoes,'Pessoas por função',editar('designacoes'),()=>{
           const quantidades={meio:{},fim:{}};inputs.forEach(i=>{const v=Number(i.value);if(!Number.isInteger(v)||v<0||v>6)throw new Error('Use números inteiros de 0 a 6.');quantidades[i.dataset.tipo][i.dataset.funcao]=v;});
-          return store.salvar('desig_config','app',{quantidades,zoomSemanal:zoom.checked});
+          return store.salvar('desig_config','app',{quantidades,zoomSemanal:zoom.checked,indicadoresSemanais:indicadores.checked});
         });f.body.appendChild(el('p','hint','Use 0 quando a função não for usada. Desmarcar Usar zera as duas reuniões.'));
         const table=el('table','native-quantidades'),head=el('thead');head.innerHTML='<tr><th scope="col">Usar</th><th scope="col">Função</th><th scope="col">Meio de semana</th><th scope="col">Fim de semana</th></tr>';const tbody=el('tbody');table.append(head,tbody);const wrap=el('div','table-scroll');wrap.appendChild(table);f.body.appendChild(wrap);
         const q=Regras.quantidades(d);
@@ -82,6 +82,7 @@
           ['meio','fim'].forEach(tipo=>{const c=el('td');if(Regras.FUNCOES_POR_TIPO[tipo].includes(key)){const i=el('input');i.type='number';i.min=0;i.max=6;i.value=q[tipo][key];i.dataset.tipo=tipo;i.dataset.funcao=key;i.disabled=!usar.checked;i.setAttribute('aria-label',funcao.nome+' — '+(tipo==='meio'?'meio de semana':'fim de semana'));campos.push(i);inputs.push(i);c.appendChild(i);}else c.textContent='—';tr.appendChild(c);});
           usar.onchange=()=>campos.forEach(i=>{i.disabled=!usar.checked;i.value=usar.checked?(Regras.QTD_PADRAO[i.dataset.tipo][key]||1):0;});tbody.appendChild(tr);
         });zoom=campo(f.body,'Zoom semanal: a mesma pessoa nas duas reuniões',Regras.zoomSemanal(d),'checkbox');
+        indicadores=campo(f.body,'Indicadores semanais: as mesmas pessoas nas duas reuniões',Regras.indicadoresSemanais(d),'checkbox');
         await funcoesDasPessoas(paineis.funcoes,d,editar('designacoes'),sb,vinc,user,(central,desig)=>atualizarDirigentes?.(central,desig));
         await dirigenteSentinela(paineis.funcoes,d,editar('designacoes'),store,sb,vinc);
         await gruposDeCampo(paineis.campo,d,editar('designacoes'),store,sb,vinc);
@@ -115,7 +116,7 @@
     const pessoas=[...central,...desig.filter(p=>p.nome&&!central.some(c=>c.id===p.id||C.normalizar(c.nome)===C.normalizar(p.nome)))]
       .filter(p=>p.nome&&p.ativo!==false).sort((a,b)=>(ordemGrupo[a.grupo]??3)-(ordemGrupo[b.grupo]??3)||a.nome.localeCompare(b.nome,'pt-BR'));
     const q=Regras.quantidades(d);
-    const gerais=[...Object.keys(Regras.FUNCOES).filter(f=>(q.meio[f]||0)+(q.fim[f]||0)>0).map(f=>[f,Regras.FUNCOES[f]]),[Regras.FUNCAO_CAMPO.chave,Regras.FUNCAO_CAMPO]];
+    const gerais=[...Object.keys(Regras.FUNCOES).filter(f=>f==='zoom'||(q.meio[f]||0)+(q.fim[f]||0)>0).map(f=>[f,Regras.FUNCOES[f]]),[Regras.FUNCAO_CAMPO.chave,Regras.FUNCAO_CAMPO]];
     montarTabela('Funções das pessoas','Selecione as funções que cada pessoa pode realizar. Pessoas inativas não aparecem nesta lista. Salve as alterações ao terminar.',gerais);
     const V=root.Vmc;
     if(V)montarTabela('Funções — Vida e Ministério','Quem pode fazer cada parte da reunião do meio de semana. "Estudante" vem marcado para todos: desmarque quem não participa das partes de estudante (Iniciando conversas, Cultivando o interesse, Fazendo discípulos, Explicando suas crenças).',[[V.ESTUDANTE.chave,V.ESTUDANTE,true],...Object.entries(V.FUNCOES_VMC)]);
