@@ -589,7 +589,8 @@ async function trocarContaConvite(){
 function irSecao(){
   const titulos={painel:'Início',pessoas:'Pessoas da congregação',eventos:'Eventos da congregação',configuracoes:'Configurações da congregação'};
   const pedido=location.hash.slice(1);
-  const sec=titulos[pedido]?pedido:'painel';
+  const sec=titulos[pedido]&&!(pedido==='configuracoes'&&vinc?.podeVerConfig===false)?pedido:'painel';
+  document.querySelectorAll('[data-sec="configuracoes"],a[href="#configuracoes"]').forEach(a=>a.hidden=vinc?.podeVerConfig===false);
   document.querySelectorAll('.secao').forEach(s=>s.hidden=s.id!=='sec-'+sec);
   document.querySelectorAll('[data-sec]').forEach(a=>a.classList.toggle('active',a.dataset.sec===sec));
   $('tituloPagina').textContent=titulos[sec];
@@ -800,7 +801,7 @@ async function renderMembros(){
   const{data,error}=await sb.rpc('list_workspace_access',{target_workspace:vinc.workspaceId});
   const div=$('listaMembros');div.innerHTML='';
   if(error){vazio(div,'Não foi possível carregar a equipe. Se o banco ainda não foi atualizado, rode o supabase.sql novamente.');return;}
-  const {data:permissoes,error:erroConfig}=await sb.from('workspace_members').select('user_id,can_configure').eq('workspace_id',vinc.workspaceId);
+  const {data:permissoes,error:erroConfig}=await sb.from('workspace_members').select('user_id,can_configure,can_view_config').eq('workspace_id',vinc.workspaceId);
   (data||[]).forEach(m=>{
     const row=document.createElement('div');row.className='membro';
     const info=document.createElement('div');info.className='email';
@@ -815,10 +816,10 @@ async function renderMembros(){
         s.dataset.anterior=s.value;selects[k]=s;lbl.appendChild(s);row.appendChild(lbl);
       });
       const labelConfig=document.createElement('label');labelConfig.className='acesso';labelConfig.textContent='Configurações';
-      const configSelect=document.createElement('select');configSelect.setAttribute('aria-label','Configurações de '+(m.email||'integrante'));configSelect.add(new Option('Só consultar',''));configSelect.add(new Option('Pode editar','editar'));
-      configSelect.value=permissoes?.find(p=>p.user_id===m.user_id)?.can_configure?'editar':'';configSelect.disabled=!!erroConfig;
+      const configSelect=document.createElement('select');configSelect.setAttribute('aria-label','Configurações de '+(m.email||'integrante'));configSelect.add(new Option('Sem acesso','nenhum'));configSelect.add(new Option('Só consultar',''));configSelect.add(new Option('Pode editar','editar'));
+      const acessoConfig=permissoes?.find(p=>p.user_id===m.user_id);configSelect.value=acessoConfig?.can_view_config===false?'nenhum':acessoConfig?.can_configure?'editar':'';configSelect.dataset.anterior=configSelect.value;configSelect.disabled=!!erroConfig;
       const configStatus=document.createElement('small');configStatus.setAttribute('role','status');if(erroConfig)configStatus.textContent='Aplique a migration de configurações.';
-      configSelect.onchange=async()=>{const anterior=configSelect.value==='editar'?'':'editar';configSelect.disabled=true;configStatus.textContent='Salvando...';try{const {error}=await sb.rpc('set_member_settings_access',{target_workspace:vinc.workspaceId,target_user:m.user_id,allowed:configSelect.value==='editar'});if(error)throw error;configStatus.textContent='Acesso atualizado.';}catch(e){configSelect.value=anterior;configStatus.textContent='Não foi possível salvar.';}finally{configSelect.disabled=false;}};
+      configSelect.onchange=async()=>{const anterior=configSelect.dataset.anterior;configSelect.disabled=true;configStatus.textContent='Salvando...';try{const {error}=await sb.rpc('set_member_settings_level',{target_workspace:vinc.workspaceId,target_user:m.user_id,access_level:configSelect.value==='nenhum'?'none':configSelect.value==='editar'?'edit':'view'});if(error)throw error;configSelect.dataset.anterior=configSelect.value;configStatus.textContent='Acesso atualizado.';}catch(e){configSelect.value=anterior;configStatus.textContent='Não foi possível salvar.';}finally{configSelect.disabled=false;}};
       labelConfig.append(configSelect,configStatus);row.appendChild(labelConfig);
       const rem=document.createElement('button');rem.className='dz-btn danger';rem.textContent='Remover';
       rem.onclick=()=>removerMembro(m.user_id,m.email);row.appendChild(rem);

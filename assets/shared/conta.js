@@ -52,10 +52,10 @@ window.Conta=(function(){
   // Converte a linha de workspace_members em {modulos, somenteLeitura}. Funciona mesmo antes do SQL novo.
   function acessoDe(linha){
     if(!linha)return null;
-    if(linha.role==='owner')return {modulos:Object.keys(MODULOS),somenteLeitura:[],podeConfigurar:true};
+    if(linha.role==='owner')return {modulos:Object.keys(MODULOS),somenteLeitura:[],podeVerConfig:true,podeConfigurar:true};
     const modulos=Array.isArray(linha.modules)?linha.modules:['oradores'];
     const somenteLeitura=(Array.isArray(linha.readonly)?linha.readonly:[]).filter(m=>modulos.includes(m));
-    return {modulos,somenteLeitura,podeConfigurar:linha.can_configure===true};
+    return {modulos,somenteLeitura,podeVerConfig:linha.can_view_config!==false,podeConfigurar:linha.can_view_config!==false&&linha.can_configure===true};
   }
 
   // Vínculo da conta com a congregação: {workspaceId, role, modulos, somenteLeitura, nome} ou null.
@@ -70,7 +70,7 @@ window.Conta=(function(){
     const v={workspaceId:data.workspace_id,role:data.role,...acessoDe(data),nome:ws.name||'Minha Congregação',modulosAtivos:ws.enabled_modules,modulosConfigurados:!!ws.modules_configured_at};
     // Primeiro acesso do proprietário: na página inicial, o assistente completo; nas outras, a escolha de módulos.
     if(v.role==='owner'&&!v.modulosConfigurados){if(typeof window.DesignaPrimeiroAcesso==='function')await window.DesignaPrimeiroAcesso(v);else await escolherModulos(v);}
-    return v;
+    window.Conta.acessoAtual=v;return v;
   }
 
   async function salvarModulos(v,modulos){
@@ -144,7 +144,7 @@ window.DesignaUI=(function(){
     const item=(href,nome,ic,on)=>{const a=document.createElement('a');a.href=href;a.title=nome;a.setAttribute('aria-label',nome);a.className=on?'on':'';if(on)a.setAttribute('aria-current','page');a.innerHTML=icone(ic)+'<span></span>';a.querySelector('span').textContent=nome;el.appendChild(a);};
     item('/','Início','house',location.pathname==='/'&&location.hash!=='#configuracoes');
     meus.forEach(([k,m])=>item(m.caminho,m.nome,m.icone,k===atual&&location.hash!=='#configuracoes'));
-    item('/#configuracoes','Configurações','settings',location.pathname==='/'&&location.hash==='#configuracoes');
+    if(vinc.podeVerConfig!==false)item('/#configuracoes','Configurações','settings',location.pathname==='/'&&location.hash==='#configuracoes');
     desenharIcones();
   }
 
@@ -163,7 +163,7 @@ window.DesignaUI=(function(){
     const email=document.createElement('div');email.textContent=user.email||'';pop.appendChild(email);
     const item=(ic,txt,acao)=>{const b=document.createElement(typeof acao==='string'?'a':'button');if(typeof acao==='string')b.href=acao;else{b.type='button';b.onclick=acao;}b.innerHTML=icone(ic);b.appendChild(document.createTextNode(' '+txt));pop.appendChild(b);};
     item('layout-dashboard','Início','/');
-    item('settings','Configurações da congregação','/#configuracoes');
+    if(Conta.acessoAtual?.podeVerConfig!==false)item('settings','Configurações da congregação','/#configuracoes');
     item('sun-moon','Alternar tema',()=>{alternarTema();pop.classList.remove('open');});
     item('log-out','Sair',async event=>{
       const b=event.currentTarget;if(b.disabled)return;b.disabled=true;
