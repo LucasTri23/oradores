@@ -22,7 +22,7 @@
   async function montarAgora({container,vinc,user}){
     container.textContent='Carregando preferências…';
     try{
-      const sb=await Conta.supabase(),store=ConfigStore.criar(sb,vinc,user,Conta),ver=m=>Conta.podeVer(vinc,m),editar=m=>Conta.podeEditar(vinc,m);
+      const sb=await Conta.supabase(),store=ConfigStore.criar(sb,vinc,user,Conta),ver=m=>Conta.podeVer(vinc,m),editar=m=>vinc.podeConfigurar===true&&Conta.podeEditar(vinc,m);
       const [o,d]=await Promise.all([store.ler('config','app'),store.ler('desig_config','app')]);
       const extras=ver('territorios')?await Promise.all(['contatos','mensagens','campanhas'].map(id=>store.ler('terr_tj_config',id))):[];
       const mensagens=ver('oradores')?await store.ler('config','mensagens'):{};

@@ -768,7 +768,7 @@ function renderConfigModulos(){
 function renderConfig(){
   renderConfigModulos();
   $('cfgNome').value=vinc.nome;
-  const pode=Object.keys(Conta.MODULOS).some(m=>m!=='quadro'&&Conta.podeEditar(vinc,m));
+  const pode=vinc.podeConfigurar===true&&Object.keys(Conta.MODULOS).some(m=>m!=='quadro'&&Conta.podeEditar(vinc,m));
   $('cfgNome').disabled=!pode;$('cfgNomeBtn').hidden=!pode;
   $('meuAcesso').textContent=descreverAcesso(vinc);
   if(vinc.role==='owner'){$('painelDono').hidden=false;$('modulosAtivosResumo').textContent='Ativos: '+vinc.modulosAtivos.map(m=>Conta.MODULOS[m].nome).join(', ');renderMembros();}
@@ -800,6 +800,7 @@ async function renderMembros(){
   const{data,error}=await sb.rpc('list_workspace_access',{target_workspace:vinc.workspaceId});
   const div=$('listaMembros');div.innerHTML='';
   if(error){vazio(div,'Não foi possível carregar a equipe. Se o banco ainda não foi atualizado, rode o supabase.sql novamente.');return;}
+  const {data:permissoes,error:erroConfig}=await sb.from('workspace_members').select('user_id,can_configure').eq('workspace_id',vinc.workspaceId);
   (data||[]).forEach(m=>{
     const row=document.createElement('div');row.className='membro';
     const info=document.createElement('div');info.className='email';
@@ -813,6 +814,12 @@ async function renderMembros(){
         const s=seletorNivel(nivel(m.modules||[],m.readonly||[],k),()=>salvarAcesso(m,selects,s));
         s.dataset.anterior=s.value;selects[k]=s;lbl.appendChild(s);row.appendChild(lbl);
       });
+      const labelConfig=document.createElement('label');labelConfig.className='acesso';labelConfig.textContent='Configurações';
+      const configSelect=document.createElement('select');configSelect.setAttribute('aria-label','Configurações de '+(m.email||'integrante'));configSelect.add(new Option('Só consultar',''));configSelect.add(new Option('Pode editar','editar'));
+      configSelect.value=permissoes?.find(p=>p.user_id===m.user_id)?.can_configure?'editar':'';configSelect.disabled=!!erroConfig;
+      const configStatus=document.createElement('small');configStatus.setAttribute('role','status');if(erroConfig)configStatus.textContent='Aplique a migration de configurações.';
+      configSelect.onchange=async()=>{const anterior=configSelect.value==='editar'?'':'editar';configSelect.disabled=true;configStatus.textContent='Salvando...';try{const {error}=await sb.rpc('set_member_settings_access',{target_workspace:vinc.workspaceId,target_user:m.user_id,allowed:configSelect.value==='editar'});if(error)throw error;configStatus.textContent='Acesso atualizado.';}catch(e){configSelect.value=anterior;configStatus.textContent='Não foi possível salvar.';}finally{configSelect.disabled=false;}};
+      labelConfig.append(configSelect,configStatus);row.appendChild(labelConfig);
       const rem=document.createElement('button');rem.className='dz-btn danger';rem.textContent='Remover';
       rem.onclick=()=>removerMembro(m.user_id,m.email);row.appendChild(rem);
     }
@@ -824,7 +831,7 @@ async function salvarAcesso(m,selects,alterado){
   const mods=Object.keys(selects).filter(k=>selects[k].value),ro=Object.keys(selects).filter(k=>selects[k].value==='ver');
   const row=alterado.closest('.membro');let status=row.querySelector('.save-status');if(!status){status=document.createElement('p');status.className='save-status';status.setAttribute('role','status');row.appendChild(status);}
   if(!mods.length){alterado.value=alterado.dataset.anterior;status.textContent='Mantenha pelo menos um m?dulo ou use Remover.';status.dataset.estado='erro';return;}
-  Object.values(selects).forEach(s=>s.disabled=true);status.textContent='Salvando?';status.dataset.estado='salvando';
+  Object.values(selects).forEach(s=>s.disabled=true);status.textContent='Salvando...';status.dataset.estado='salvando';
   try{const sb=await Conta.supabase();const{error}=await sb.rpc('set_member_access',{target_workspace:vinc.workspaceId,target_user:m.user_id,new_modules:mods,new_readonly:ro});if(error)throw error;alterado.dataset.anterior=alterado.value;status.textContent='Acesso atualizado.';status.dataset.estado='salvo';}
   catch(error){alterado.value=alterado.dataset.anterior;status.textContent='O acesso n?o foi salvo. Verifique a conex?o e tente novamente.';status.dataset.estado='erro';}
   finally{Object.values(selects).forEach(s=>s.disabled=false);}

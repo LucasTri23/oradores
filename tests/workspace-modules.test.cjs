@@ -61,3 +61,6 @@ test('na página inicial, o primeiro acesso do proprietário abre o assistente e
   liberar(true);const v=await pending;assert.equal(v.workspaceId,'w');
   const membro=setup('editor',false);membro.ctx.window.DesignaPrimeiroAcesso=()=>{throw new Error('não deveria abrir');};await membro.c.vinculo({id:'u'});
 });
+
+test('settings permission is independent and owner always retains it',()=>{const {c}=setup();assert.equal(c.acessoDe({role:'owner',can_configure:false}).podeConfigurar,true);assert.equal(c.acessoDe({role:'editor',modules:['oradores'],readonly:[],can_configure:false}).podeConfigurar,false);assert.equal(c.acessoDe({role:'editor',modules:['oradores'],readonly:[],can_configure:true}).podeConfigurar,true);});
+test('settings store refuses writes before any database call',async()=>{const store=require('../assets/shared/config-store.js').criar({from(){throw Error('Database must not be called');}},{podeConfigurar:false},{},{podeEditar(){return true;}});await assert.rejects(store.salvar('config','app',{}),/prefer/);});

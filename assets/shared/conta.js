@@ -52,10 +52,10 @@ window.Conta=(function(){
   // Converte a linha de workspace_members em {modulos, somenteLeitura}. Funciona mesmo antes do SQL novo.
   function acessoDe(linha){
     if(!linha)return null;
-    if(linha.role==='owner')return {modulos:Object.keys(MODULOS),somenteLeitura:[]};
+    if(linha.role==='owner')return {modulos:Object.keys(MODULOS),somenteLeitura:[],podeConfigurar:true};
     const modulos=Array.isArray(linha.modules)?linha.modules:['oradores'];
     const somenteLeitura=(Array.isArray(linha.readonly)?linha.readonly:[]).filter(m=>modulos.includes(m));
-    return {modulos,somenteLeitura};
+    return {modulos,somenteLeitura,podeConfigurar:linha.can_configure===true};
   }
 
   // Vínculo da conta com a congregação: {workspaceId, role, modulos, somenteLeitura, nome} ou null.

@@ -7,7 +7,7 @@
       if(error)throw new Error('Não foi possível carregar as preferências. Tente novamente.');return data?.data||{};
     }
     async function salvar(col,id,patch){
-      if(!conta.podeEditar(vinc,modulo(col)))throw new Error('Sua conta não pode editar estas preferências.');
+      if(vinc.podeConfigurar===false||!conta.podeEditar(vinc,modulo(col)))throw new Error('Sua conta não pode editar estas preferências.');
       const atual=await ler(col,id),data={...atual,...patch};
       const{error}=await sb.from('app_records').upsert({id,workspace_id:vinc.workspaceId,owner_id:user.id,collection:col,data},{onConflict:'workspace_id,collection,id'});
       if(error)throw new Error('A gravação não foi concluída. Verifique sua conexão e tente novamente.');return data;
