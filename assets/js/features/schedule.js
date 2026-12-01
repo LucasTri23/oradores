@@ -138,7 +138,12 @@ function onAgEspecial(){
 let agTemaVerificacaoTimer=null,agTemaConfirmadoKey='';
 function onAgTema(verificar=false){
   const n=parseInt(document.getElementById('agTema').value);document.getElementById('agTemaDesc').textContent=n&&TL[n]?TL[n]:'';
-  if(!verificar)return;
+  const bloqueado=!!n&&bloqueados.has(n);
+  const input=document.getElementById('agTema');
+  input.setCustomValidity(bloqueado?'Este tema est\u00e1 bloqueado. Escolha outro tema.':'');
+  input.setAttribute('aria-invalid',String(bloqueado));
+  if(bloqueado)document.getElementById('agTemaDesc').textContent='Tema bloqueado. Escolha outro tema para agendar o discurso.';
+  if(!verificar||bloqueado){clearTimeout(agTemaVerificacaoTimer);return;}
   agTemaConfirmadoKey='';clearTimeout(agTemaVerificacaoTimer);
   if(n)agTemaVerificacaoTimer=setTimeout(()=>verificarUsoTema(n),450);
 }
@@ -163,6 +168,7 @@ function confirmarTemaRepetido(avisos){
   });
 }
 async function verificarUsoTema(numero){
+  if(bloqueados.has(Number(numero)))return false;
   if(!numero||document.getElementById('agSemDiscurso').checked||document.getElementById('agEspecial').checked)return true;
   const idAtual=document.getElementById('agId').value,dataAtual=document.getElementById('agData').value;
   const chave=[numero,idAtual,dataAtual].join('|');if(agTemaConfirmadoKey===chave)return true;
@@ -262,6 +268,12 @@ async function saveAgend(){
   const idField=document.getElementById('agId').value.trim();
   const data_val=document.getElementById('agData').value;
   if(!data_val)return toast('Informe a data!');
+  const semDiscurso=document.getElementById('agSemDiscurso').checked;
+  const numeroTema=parseInt(document.getElementById('agTema').value)||null;
+  if(!semDiscurso&&numeroTema&&bloqueados.has(numeroTema)){
+    onAgTema();document.getElementById('agTema').focus();
+    return toast('Tema bloqueado. Escolha outro tema para agendar o discurso.');
+  }
   const isCadTab=document.getElementById('agTabCadastrado').style.display!=='none';
   const selV=document.getElementById('agOradorSel').value;
   if(isCadTab&&!selV&&document.getElementById('agOradorBusca').value.trim())return toast('Escolha um orador nas sugestões.');

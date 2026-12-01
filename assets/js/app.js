@@ -1,7 +1,7 @@
 // STATE
 let db=null,FF=null,supabase=null,currentUser=null,activeWorkspaceId=null,oradores=[],discursos=[],sugestoes=[],sentinelas=[],programa=[];
 let notaAtual=0,temaFiltro='todos',orSort='az';
-let bloqueados=new Set();
+let bloqueados=new Set(TEMAS_NAO_USAR);
 let cfg={cong:'Minha Congregação',end:'',hor:'19:00',dia:6,dia2027:null,sugerirSentinela:false,groupMsg:'Próximo discurso público:\n\nOrador: {orador}\nTema: {tema}\nCântico: {cantico}\nData: {data}\nCongregação: {minha_cong}'};
 let mensagens=[
   {id:1,tipo:'convite',titulo:'Convite padrão',texto:'Olá {orador}, tudo bem?\n\nGostaríamos de convidá-lo para proferir o discurso público na nossa congregação:\n\n📖 Tema: {tema}\n📅 Data: {data}\n🏠 Congregação: {cong}\n📍 Endereço: {end}\n\nAguardamos sua confirmação. 🙏'},

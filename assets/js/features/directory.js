@@ -40,7 +40,7 @@ function renderTemas(){
     info.appendChild(tEl);
     const subEl=document.createElement('div');
     subEl.style.cssText='font-size:11px;color:var(--whi3);margin-top:1px';
-    subEl.textContent=bloqueado?'Tema bloqueado':(u?'Usado '+u+'× · último: '+fD(ult):'Nunca usado');
+    subEl.textContent=bloqueado?(TEMAS_NAO_USAR.includes(n)?'Não use (S-99a-T 11/26)':'Tema bloqueado'):(u?'Usado '+u+'× · último: '+fD(ult):'Nunca usado');
     info.appendChild(subEl);
     agendados.forEach(p=>{
       const agendamento=document.createElement('div');agendamento.className='badge bpur';agendamento.style.cssText='margin-top:5px;white-space:normal';
@@ -58,9 +58,11 @@ function renderTemas(){
       const tb=document.createElement('button');tb.className='btn bo bs';tb.style.cssText='font-size:10px;padding:3px 7px;opacity:.6';tb.textContent='🚫';tb.title='Bloquear tema';
       tb.onclick=function(e){e.stopPropagation();toggleTemaDisp(n);};acts.appendChild(tb);
     } else {
-      const lb2=document.createElement('span');lb2.className='badge bred';lb2.textContent='Bloqueado';acts.appendChild(lb2);
+      const lb2=document.createElement('span');lb2.className='badge bred';lb2.textContent=TEMAS_NAO_USAR.includes(n)?'Não use':'Bloqueado';acts.appendChild(lb2);
+      if(!TEMAS_NAO_USAR.includes(n)){
       const tb=document.createElement('button');tb.className='btn bo bs';tb.style.cssText='font-size:10px;padding:3px 7px';tb.textContent='✓ Liberar';
       tb.onclick=function(e){e.stopPropagation();toggleTemaDisp(n);};acts.appendChild(tb);
+    }
     }
     row.appendChild(acts);
     div.appendChild(row);
@@ -70,6 +72,7 @@ function renderTemas(){
 
 function toggleTemaDisp(n){
   n=+n;
+  if(TEMAS_NAO_USAR.includes(n))return toast("Este tema permanece marcado como N\u00e3o use na lista S-99a.");
   if(bloqueados.has(n)){bloqueados.delete(n);toast('Tema Nº '+n+' liberado!');}
   else{bloqueados.add(n);toast('Tema Nº '+n+' bloqueado.');}
   salvarConfigTemas();

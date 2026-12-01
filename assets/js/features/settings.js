@@ -41,6 +41,7 @@ async function loadConfig(){
     if(lb)bloqueados=new Set(JSON.parse(lb).map(Number));
     if(lt||lb)salvarConfigTemas();
   }
+  TEMAS_NAO_USAR.forEach(n=>bloqueados.add(n));
   renderMensagens();
   updateBranding();
   document.getElementById('cfgNome').value=cfg.cong;document.getElementById('cfgEnd').value=cfg.end;document.getElementById('cfgHor').value=cfg.hor;document.getElementById('cfgDia').value=String(cfg.dia);

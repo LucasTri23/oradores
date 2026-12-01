@@ -1,3 +1,5 @@
+// Temas indicados como Não use no S-99a-T 11/26.
+const TEMAS_NAO_USAR=Object.freeze([59,82,84,85,87,92,94,97,105,106,109,117,119,120,124,126,139,141,144,145,148,149,151,154,155,157,158,163,164,165,167,168]);
 // Dados estáticos — lista completa de 194 temas
 const TEMAS={
 "1":"Você conhece bem a Deus?",
