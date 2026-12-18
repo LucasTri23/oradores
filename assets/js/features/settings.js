@@ -163,7 +163,9 @@ function compartilharSaidasDiscursante(id){
   const d=discursantes.find(item=>item.id===id);if(!d)return;
   const texto=mensagemSaidasDiscursante(d);
   if(!texto)return toast('Não há discursos futuros para compartilhar.');
-  window.open('https://wa.me/?text='+encodeURIComponent(texto),'_blank','noopener');
+  const tel=String(oradores.find(o=>o.id===d.oradorId)?.tel||d.tel||'').replace(/\D/g,'');
+  const numero=/^\d{10,11}$/.test(tel)?'55'+tel:/^55\d{10,11}$/.test(tel)?tel:'';
+  window.open('https://wa.me/'+numero+'?text='+encodeURIComponent(texto),'_blank','noopener');
 }
 
 const MESES_AGENDA=['JANEIRO','FEVEREIRO','MARÇO','ABRIL','MAIO','JUNHO','JULHO','AGOSTO','SETEMBRO','OUTUBRO','NOVEMBRO','DEZEMBRO'];
@@ -314,7 +316,16 @@ function onDcSelect(){
   }
 }
 
+function configurarFormularioDiscurso(avulso){
+  document.getElementById('dcIrmao').style.display=avulso?'none':'';
+  document.getElementById('dcUltCampo').style.display=avulso?'none':'';
+  document.getElementById('dcDatas').style.display=avulso?'block':'';
+  document.getElementById('dcDataLabel').textContent=avulso?'Data do discurso *':'Próxima saída';
+  document.getElementById('dcProx').required=avulso;
+}
+
 function novoDiscursante(){
+  configurarFormularioDiscurso(false);
   document.getElementById('dcId').value='';
   document.getElementById('dcOradorId').value='';
   document.getElementById('dcSaidaId').value='';
@@ -377,6 +388,7 @@ async function excluirSaidaDiscursante(){
 
 function editDiscursante(id){
   const d=discursantes.find(x=>x.id===id);if(!d)return;
+  configurarFormularioDiscurso(false);
   const proprias=saidasProprias(d),hoje=isoLocal(new Date());
   const proxima=proprias.find(s=>s.data>=hoje)||proprias.slice(-1)[0]||null;
   document.getElementById('dcId').value=id;
@@ -396,10 +408,13 @@ function editDiscursante(id){
 
 function addSaidaDiscursante(id){
   const d=discursantes.find(x=>x.id===id);if(!d)return;
-  editDiscursante(id);
+  configurarFormularioDiscurso(true);
+  document.getElementById('dcId').value=id;
+  document.getElementById('dcInfo').style.display='none';
   preencherSaida(null);
   mostrarSeletorSaidas(null);
   document.getElementById('mDiscTit').textContent='Adicionar discurso — '+d.nome;
+  openM('mDiscursante');
 }
 
 async function saveDiscursante(){
@@ -413,13 +428,16 @@ async function saveDiscursante(){
   const nome=o?o.nome:(discursantes.find(d=>d.id===id)?.nome||'');
   const tel=o?o.tel||'':'';
   const existente=discursantes.find(d=>d.id===id),novaData=document.getElementById('dcProx').value||null;
+  const avulso=document.getElementById('dcProx').required;
+  if(avulso&&!existente)return toast('Discursante não encontrado.');
+  if(avulso&&!novaData)return toast('Informe a data do discurso.');
   let saidas=existente?saidasProprias(existente):[];
   if(novaData){
     const compromisso={id:saidaId||String(Date.now()),data:novaData,destino:document.getElementById('dcDest').value.trim(),obs:document.getElementById('dcObs').value.trim()};
     if(saidaId){const pos=saidas.findIndex(s=>s.id===saidaId);if(pos>=0)saidas[pos]=compromisso;else saidas.push(compromisso);}else saidas.push(compromisso);
   }
   saidas=saidas.filter((s,i,a)=>a.findIndex(x=>x.id===s.id)===i).sort((a,b)=>a.data.localeCompare(b.data));
-  const data={
+  const data=avulso?camposSaidas(saidas):{
     nome,tel,oradorId:selV||oradorId||'',
     ultSaida:document.getElementById('dcUlt').value||null,
     ...camposSaidas(saidas)

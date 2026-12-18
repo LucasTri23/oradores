@@ -37,8 +37,13 @@
   <div class="modal">
     <div class="modal-title modal-title-actions"><span id="mAgendTit">Inserir na Programação</span><button class="modal-delete" id="btnDelAgend" style="display:none" onclick="delAgendAtual()" type="button"><i data-lucide="trash-2"></i><span>Excluir</span></button></div>
     <input type="hidden" id="agId">
+    <details id="agTroca" style="margin-bottom:12px" hidden>
+      <summary style="cursor:pointer">Trocar data com outro orador</summary>
+      <div class="field"><label for="agTrocaDestino">Discurso para troca</label><select id="agTrocaDestino"></select></div>
+      <button type="button" class="btn bo" id="agTrocar" onclick="trocarDatasAgend()">Trocar datas</button>
+    </details>
     <div class="g2">
-      <div class="field"><label id="agDataLabel">Data do discurso</label><input type="date" id="agData" onchange="atualizarSugestoesSentinela()"></div>
+      <div class="field"><label id="agDataLabel">Data do discurso</label><input type="date" id="agData" onchange="atualizarSugestoesSentinela();onAgTema(true)"></div>
       <div class="field" id="agTemaField"><label id="agTemaLabel" for="agTema">Nº do Tema</label><input type="number" id="agTema" min="1" max="194" placeholder="Ex: 45" oninput="onAgTema(true)"></div>
     </div>
     <div id="agTemaDesc" style="font-size:11px;color:var(--pur3);margin:-6px 0 10px;min-height:13px"></div>
@@ -138,7 +143,7 @@
     <input type="hidden" id="dcId">
     <input type="hidden" id="dcOradorId">
     <input type="hidden" id="dcSaidaId">
-    <div class="field">
+    <div class="field" id="dcIrmao">
       <label>Irmão *</label>
       <select id="dcSelect" onchange="onDcSelect()">
         <option value="">— Selecionar irmão —</option>
@@ -149,9 +154,9 @@
       <label>Qual discurso editar</label>
       <select id="dcSaidaSel" onchange="onDcSaidaSelect()"></select>
     </div>
-    <div class="g2">
-      <div class="field"><label>Última saída</label><input id="dcUlt" type="date"></div>
-      <div class="field"><label>Próxima saída</label><input id="dcProx" type="date"></div>
+    <div class="g2" id="dcDatas">
+      <div class="field" id="dcUltCampo"><label>Última saída</label><input id="dcUlt" type="date"></div>
+      <div class="field"><label id="dcDataLabel" for="dcProx">Próxima saída</label><input id="dcProx" type="date"></div>
     </div>
     <div class="field"><label>Congregação destino</label><input id="dcDest" placeholder="Para onde vai discursar"></div>
     <div class="field"><label>Observação</label><textarea id="dcObs" placeholder="Notas..."></textarea></div>
@@ -377,14 +382,14 @@
 </div>
 </main>
 <script src="/assets/shared/conta.js?v=20261125-s1"></script>
-<script src="/assets/js/supabase-client.js?v=20261125-c1"></script>
+<script src="/assets/js/supabase-client.js?v=20261218-1"></script>
 <script src="/assets/js/app.js?v=20261124-1"></script>
 <script src="/assets/js/features/home.js?v=20261124-2"></script>
-<script src="/assets/js/features/schedule.js?v=20261110-7"></script>
+<script src="/assets/js/features/schedule.js?v=20261218-1"></script>
 <script src="/assets/js/features/directory.js?v=20261110-7"></script>
 <script src="/assets/js/features/insights.js?v=20261124-1"></script>
 <script src="/assets/js/features/transfer.js?v=20261110-7"></script>
-<script src="/assets/js/features/settings.js?v=20261124-3"></script>
+<script src="/assets/js/features/settings.js?v=20261218-1"></script>
 <script src="/assets/js/features/team.js?v=20261110-7"></script>
 <script src="/assets/js/features/arquivos.js?v=20261124-1"></script>
 <script src="/assets/js/features/init.js?v=20261110-7"></script>

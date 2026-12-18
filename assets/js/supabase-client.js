@@ -48,6 +48,15 @@ async function loadSupabase(config){
       );
       if(error)throw error;
     },
+    salvarTrocaPrograma:async(a,b)=>{
+      exigirEdicao();
+      const rows=[a,b].map(({id,...data})=>({
+        workspace_id:activeWorkspaceId,collection:'programa',id,owner_id:currentUser.id,
+        data
+      }));
+      const {error}=await supabase.from('app_records').upsert(rows,{onConflict:'workspace_id,collection,id'});
+      if(error)throw error;
+    },
     upd:async(ref,patch)=>{
       const old=await FF.get(ref);
       if(!old.exists)throw new Error('Registro não encontrado');

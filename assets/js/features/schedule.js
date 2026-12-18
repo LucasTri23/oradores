@@ -62,9 +62,46 @@ function switchOradorTab(tab){
   document.getElementById('tabCadastrado').classList.toggle('on',isCad);
   document.getElementById('tabNovo').classList.toggle('on',!isCad);
 }
+function discursosParaTroca(){
+  const hoje=isoLocal(new Date());
+  return programa.filter(p=>p.data>=hoje&&p.nome&&!p.semDiscurso)
+    .sort((a,b)=>a.data.localeCompare(b.data));
+}
+
+function prepararTrocaAgend(id){
+  const painel=document.getElementById('agTroca'),sel=document.getElementById('agTrocaDestino');
+  painel.open=false;
+  const lista=discursosParaTroca();
+  painel.hidden=!lista.some(p=>p.id===id)||lista.length<2;
+  sel.replaceChildren(new Option('Escolha a outra data',''));
+  if(!painel.hidden)for(const p of lista){
+    if(p.id!==id)sel.add(new Option(fD(p.data)+' — '+p.nome,p.id));
+  }
+}
+
+async function trocarDatasAgend(){
+  const lista=discursosParaTroca();
+  const a=lista.find(p=>p.id===document.getElementById('agId').value);
+  const b=lista.find(p=>p.id===document.getElementById('agTrocaDestino').value);
+  if(!a||!b||a===b)return toast('Escolha outro discurso para a troca.');
+  const botao=document.getElementById('agTrocar');
+  if(botao.disabled)return;
+  botao.disabled=true;
+  try{
+    const aviso=a.nome+' passa para '+fD(b.data)+' e '+b.nome+' para '+fD(a.data)+'. A troca usa os discursos salvos. Alterações pendentes serão descartadas.';
+    if(!await confirmarModal('Trocar datas',aviso,'Trocar datas'))return;
+    const primeiro={...b,id:a.id,data:a.data},segundo={...a,id:b.id,data:b.data};
+    await FF.salvarTrocaPrograma(primeiro,segundo);
+    programa=programa.map(p=>p.id===a.id?primeiro:p.id===b.id?segundo:p);
+    closeM('mAgend');renderHome();renderMinha();toast('Datas trocadas!');
+  }catch(e){toast('Erro ao trocar datas: '+e.message);}
+  finally{botao.disabled=false;}
+}
+
 function preencherModalAgend(p){
   agTemaConfirmadoKey='';clearTimeout(agTemaVerificacaoTimer);
   document.getElementById('agId').value=p._origem==='discurso'?'':(p.id||'');
+  prepararTrocaAgend(document.getElementById('agId').value);
   document.getElementById('agId').dataset.dataOriginal=p.data||'';
   document.getElementById('agId').dataset.discursoId=p._origem==='discurso'?(p.id||''):'';
   document.getElementById('btnDelAgend').style.display=p.id?'inline-flex':'none';
@@ -172,13 +209,19 @@ async function verificarUsoTema(numero){
   if(!numero||document.getElementById('agSemDiscurso').checked||document.getElementById('agEspecial').checked)return true;
   const idAtual=document.getElementById('agId').value,dataAtual=document.getElementById('agData').value;
   const chave=[numero,idAtual,dataAtual].join('|');if(agTemaConfirmadoKey===chave)return true;
-  const hoje=new Date().toISOString().slice(0,10),limite=new Date();limite.setFullYear(limite.getFullYear()-1);const desde=isoLocal(limite);
-  const futuros=programa.filter(p=>Number(p.temaNum)===numero&&p.data>=hoje&&p.id!==idAtual&&!(p.data===dataAtual&&p.id===idAtual)).sort((a,b)=>a.data.localeCompare(b.data));
-  const historico=[...discursos,...programa].filter(p=>Number(p.temaNum)===numero&&p.data>=desde&&p.data<hoje&&p.id!==idAtual).filter((p,i,a)=>a.findIndex(x=>x.data===p.data&&Number(x.temaNum)===numero)===i).sort((a,b)=>b.data.localeCompare(a.data));
+  if(!dataAtual)return true;
+  const hoje=isoLocal(new Date());
+  const [ano,mes,dia]=dataAtual.split('-').map(Number);
+  const limite=anoAlvo=>isoLocal(new Date(anoAlvo,mes-1,Math.min(dia,new Date(anoAlvo,mes,0).getDate())));
+  const desde=limite(ano-1),ate=limite(ano+1);
+  const usos=[...programa,...discursos].filter(p=>Number(p.temaNum)===numero&&p.data>=desde&&p.data<=ate&&p.id!==idAtual&&!p.semDiscurso)
+    .filter((p,i,a)=>a.findIndex(x=>x.data===p.data)===i);
+  const futuros=usos.filter(p=>p.data>=hoje).sort((a,b)=>a.data.localeCompare(b.data));
+  const historico=usos.filter(p=>p.data<hoje).sort((a,b)=>b.data.localeCompare(a.data));
   if(!futuros.length&&!historico.length){agTemaConfirmadoKey=chave;return true;}
   const avisos=[];
   if(futuros.length){const p=futuros[0];avisos.push('Este tema já está agendado para '+fD(p.data)+(p.nome?' com '+p.nome:'')+(futuros.length>1?' e em mais '+(futuros.length-1)+' data(s)':'')+'.');}
-  if(historico.length){const p=historico[0];avisos.push('Este tema foi apresentado nos últimos 12 meses, mais recentemente em '+fD(p.data)+(p.nome?' por '+p.nome:'')+'.');}
+  if(historico.length){const p=historico[0];avisos.push('Este tema foi apresentado em '+fD(p.data)+(p.nome?' por '+p.nome:'')+', dentro do intervalo de 12 meses da data escolhida ('+fD(dataAtual)+').');}
   const continuar=await confirmarTemaRepetido(avisos);
   if(continuar){agTemaConfirmadoKey=chave;return true;}
   document.getElementById('agTema').value='';document.getElementById('agTemaDesc').textContent='';return false;
