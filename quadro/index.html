@@ -4,7 +4,10 @@
 <link rel="stylesheet" href="/assets/shared/designa.css?v=20261125-6"><link rel="stylesheet" href="/quadro/style.css?v=20261110-9">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('bj_theme')||'light';}catch(e){}</script>
-<script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script></head><body class="dz-shell">
+<script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script><link rel="stylesheet" href="/assets/css/motion.css?v=2">
+<script defer src="/vendor/motion/gsap.min.js"></script>
+<script defer src="/assets/js/motion.js?v=2"></script>
+</head><body class="dz-shell">
 <header class="dz-header"><div id="dzSwitch" hidden></div><div class="dz-actions"><button class="dz-icon-btn" data-dz-tema onclick="DesignaUI.alternarTema()" aria-label="Alternar tema"></button><div id="dzConta"></div></div></header>
 <nav class="dz-nav"><a class="dz-brand" href="/"><img src="/assets/images/designa-icon-v1.png" alt=""><span>Quadro de anúncios<small class="nomeCong"></small></span></a><a class="dz-tab" data-quadro-step="0" href="#etapa-quadro-0"><span>1. Conteúdo</span></a><a class="dz-tab" data-quadro-step="1" href="#etapa-quadro-1"><span>2. Período</span></a><a class="dz-tab" data-quadro-step="2" href="#etapa-quadro-2"><span>3. Modelo e cores</span></a><a class="dz-tab" data-quadro-step="3" href="#etapa-quadro-3"><span>4. Conferir e baixar</span></a></nav>
 <div id="quadroEstado" role="status"><p id="quadroErro">Carregando a programação…</p><button id="quadroTentar" class="btn" hidden onclick="iniciarQuadro()">Tentar novamente</button><a class="btn" href="/">Voltar ao Início</a></div>

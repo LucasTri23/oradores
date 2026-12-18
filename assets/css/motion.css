@@ -57,17 +57,65 @@
 #agTrocar {width:100%;justify-content:center;min-height:40px}
 #agTrocar:disabled {opacity:.55;cursor:default}
 .calendar-head {flex-wrap:wrap;gap:10px}
-#calendarTitle {position:relative;perspective:420px}
-.month-face {display:block;transform-origin:center;backface-visibility:hidden}
-.month-old {position:absolute;inset:0;white-space:nowrap}
-.motion-ready .modal,.motion-ready .page.active {animation:none}
+.agenda-list {grid-template-columns:minmax(0,1fr);container-type:inline-size}
+@media (min-width:601px) {
+  @container (max-width:760px) {
+    .agenda-row {grid-template-columns:50px minmax(0,1fr) minmax(0,1.25fr) auto;gap:10px}
+    .agenda-state,.agenda-action span {display:none}
+  }
+}
+.motion-ready :is(.modal,.page.active,.panel.active) {animation:none}
+.dz-revealing {
+  opacity:calc(.35 + .65 * var(--dz-reveal));
+  translate:0 calc(var(--dz-distance) * (1 - var(--dz-reveal)));
+}
+.dz-turn-stage {
+  position:absolute;
+  z-index:5;
+  overflow:hidden;
+  clip-path:inset(0 round 10px);
+  contain:paint;
+  perspective:2400px;
+  pointer-events:none;
+  border-radius:10px;
+}
+.dz-turn-sheet {
+  --fold:0;
+  position:relative;
+  min-height:100%;
+  background:var(--surf);
+  box-shadow:0 8px 24px rgb(15 23 42 / .22);
+  will-change:transform;
+}
+.dz-turn-sheet::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(90deg,rgba(30,41,59,.22),transparent 30%,rgba(255,255,255,.18) 75%,rgba(30,41,59,.14));
+  opacity:var(--fold);
+}
+@keyframes dz-lift {
+  from {opacity:.4;translate:0 7px}
+  to {opacity:1;translate:0 0}
+}
+@media print {
+  .dz-turn-stage {display:none}
+  .dz-revealing {opacity:1;translate:none}
+}
 @media (prefers-reduced-motion:no-preference) {
   #agTroca summary span {transition:transform .18s ease}
   #agTroca summary {transition:background .16s}
-  .btn:active:not(:disabled),.icon-btn:active {scale:.97}
+  :is(.btn,.icon-btn,.dz-btn,.dz-icon-btn,.dz-switch a,.dz-tab):active:not(:disabled) {scale:.97}
+  :is(.msg-modal,.choice-modal,.dz-header,.quadro-preview,.account-popover.open) {animation:dz-lift .2s ease-out}
+  @media (hover:hover) {
+    :is(.dz-switch a,.dz-tab,.dz-btn,.dz-icon-btn,.icon-btn,.quick-actions button) {
+      transition:background-color .16s,color .16s,scale .15s,translate .15s;
+    }
+    :is(.dz-btn,.dz-icon-btn,.quick-actions button):hover:not(:disabled) {translate:0 -1px}
+  }
 }
 @media (prefers-reduced-motion:reduce) {
   html {scroll-behavior:auto}
-  .modal,.page.active,.setup-box,.account-popover.open {animation:none}
+  .modal,.page.active,.panel.active,.setup-box,.account-popover.open {animation:none}
   .btn,.icon-btn,.agenda-row {transition:none}
 }
