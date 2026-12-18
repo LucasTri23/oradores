@@ -1,0 +1,73 @@
+#agTroca {
+  margin: 0 0 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--pur-dim2);
+}
+#agTroca summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  min-height: 44px;
+  list-style: none;
+  color: var(--pur3);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: 11px;
+}
+#agTroca summary::-webkit-details-marker {display:none}
+#agTroca summary svg {
+  width: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#agTroca summary span {
+  width: 8px;
+  height: 8px;
+  margin: 0 3px 4px auto;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+#agTroca[open] summary span {transform:translateY(3px) rotate(225deg)}
+#agTroca summary:focus-visible {outline:2px solid var(--pur)}
+#agTroca summary:hover {background:var(--pur-dim)}
+#agTroca .swap-body {padding:4px 14px 14px}
+#agTroca select {width:100%;min-width:0;background-color:var(--surf)}
+#agTrocaPreview:not(:empty) {
+  background:var(--surf);
+  padding:6px 12px;
+  margin-bottom:12px;
+  border-radius:8px;
+}
+#agTrocaPreview div {
+  display:flex;
+  gap:12px;
+  font-size:13px;
+  padding:7px 0;
+  overflow-wrap:anywhere;
+}
+#agTrocaPreview div + div {border-top:1px solid var(--border)}
+#agTrocaPreview strong {color:var(--pur3);flex:none}
+#agTrocar {width:100%;justify-content:center;min-height:40px}
+#agTrocar:disabled {opacity:.55;cursor:default}
+.calendar-head {flex-wrap:wrap;gap:10px}
+#calendarTitle {position:relative;perspective:420px}
+.month-face {display:block;transform-origin:center;backface-visibility:hidden}
+.month-old {position:absolute;inset:0;white-space:nowrap}
+.motion-ready .modal,.motion-ready .page.active {animation:none}
+@media (prefers-reduced-motion:no-preference) {
+  #agTroca summary span {transition:transform .18s ease}
+  #agTroca summary {transition:background .16s}
+  .btn:active:not(:disabled),.icon-btn:active {scale:.97}
+}
+@media (prefers-reduced-motion:reduce) {
+  html {scroll-behavior:auto}
+  .modal,.page.active,.setup-box,.account-popover.open {animation:none}
+  .btn,.icon-btn,.agenda-row {transition:none}
+}

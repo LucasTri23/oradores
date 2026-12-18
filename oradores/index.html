@@ -13,6 +13,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/style.css?v=20261124-2">
+<link rel="stylesheet" href="/assets/css/motion.css">
+<script defer src="/vendor/motion/gsap.min.js"></script>
+<script defer src="/assets/js/motion.js"></script>
 <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
 <script>document.documentElement.dataset.theme=localStorage.getItem('bj_theme')||'light';</script>
 </head>
@@ -37,10 +40,13 @@
   <div class="modal">
     <div class="modal-title modal-title-actions"><span id="mAgendTit">Inserir na Programação</span><button class="modal-delete" id="btnDelAgend" style="display:none" onclick="delAgendAtual()" type="button"><i data-lucide="trash-2"></i><span>Excluir</span></button></div>
     <input type="hidden" id="agId">
-    <details id="agTroca" style="margin-bottom:12px" hidden>
-      <summary style="cursor:pointer">Trocar data com outro orador</summary>
-      <div class="field"><label for="agTrocaDestino">Discurso para troca</label><select id="agTrocaDestino"></select></div>
-      <button type="button" class="btn bo" id="agTrocar" onclick="trocarDatasAgend()">Trocar datas</button>
+    <details id="agTroca" hidden>
+      <summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h17l-4-4M21 16H4l4 4"/></svg>Trocar datas<span aria-hidden="true"></span></summary>
+      <div class="swap-body">
+        <div class="field"><label for="agTrocaDestino">Trocar com</label><select id="agTrocaDestino" onchange="preverTrocaAgend()"></select></div>
+        <div id="agTrocaPreview" aria-live="polite"></div>
+        <button type="button" class="btn bp" id="agTrocar" disabled onclick="trocarDatasAgend()">Revisar troca</button>
+      </div>
     </details>
     <div class="g2">
       <div class="field"><label id="agDataLabel">Data do discurso</label><input type="date" id="agData" onchange="atualizarSugestoesSentinela();onAgTema(true)"></div>
@@ -385,7 +391,7 @@
 <script src="/assets/js/supabase-client.js?v=20261218-1"></script>
 <script src="/assets/js/app.js?v=20261124-1"></script>
 <script src="/assets/js/features/home.js?v=20261124-2"></script>
-<script src="/assets/js/features/schedule.js?v=20261218-1"></script>
+<script src="/assets/js/features/schedule.js?v=20261218-2"></script>
 <script src="/assets/js/features/directory.js?v=20261110-7"></script>
 <script src="/assets/js/features/insights.js?v=20261124-1"></script>
 <script src="/assets/js/features/transfer.js?v=20261110-7"></script>

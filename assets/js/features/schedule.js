@@ -71,11 +71,28 @@ function discursosParaTroca(){
 function prepararTrocaAgend(id){
   const painel=document.getElementById('agTroca'),sel=document.getElementById('agTrocaDestino');
   painel.open=false;
+  document.getElementById('agTrocar').disabled=true;
+  document.getElementById('agTrocaPreview').replaceChildren();
   const lista=discursosParaTroca();
   painel.hidden=!lista.some(p=>p.id===id)||lista.length<2;
   sel.replaceChildren(new Option('Escolha a outra data',''));
   if(!painel.hidden)for(const p of lista){
     if(p.id!==id)sel.add(new Option(fD(p.data)+' — '+p.nome,p.id));
+  }
+}
+
+function preverTrocaAgend(){
+  const a=programa.find(p=>p.id===document.getElementById('agId').value);
+  const b=programa.find(p=>p.id===document.getElementById('agTrocaDestino').value);
+  const preview=document.getElementById('agTrocaPreview');
+  preview.replaceChildren();
+  document.getElementById('agTrocar').disabled=!a||!b;
+  if(!a||!b)return;
+  for(const [data,nome] of [[a.data,b.nome],[b.data,a.nome]]){
+    const row=document.createElement('div'),date=document.createElement('strong');
+    date.textContent=fD(data);
+    row.append(date,nome);
+    preview.append(row);
   }
 }
 
